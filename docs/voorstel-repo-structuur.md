@@ -87,6 +87,12 @@ De tabel is per invoer, zoals `regelrouting.py` nu al is: een tweede wet die dez
 
 De Digitale assistent rekent niet (PDR-017) en bevat geen regellogica.
 
+### Een wallet als bron
+
+Een wallet is een van de bronnen in de koppeltabel, naast `kvk` en `bag`. Zo staat de Business Wallet nu al in `regelrouting.py`, voor het verbruik van de netbeheerder (een mock, PDR-008). Komt er een echte wallet, dan krijgt die een regel als `bron: wallet`; de laag `gegevens/` blijft gelijk.
+
+De Digitale assistent bouwt en beheert zelf geen wallet. Een wallet vraagt ondertekende attestaties, sleutelbeheer en certificering (EU Business Wallet, eIDAS 2.0), en dat valt buiten deze PoC. Wat `gegevens/` wel volgt, is de vorm: een verzoek, toestemming waar dat moet (PDR-015), en een gegeven met herkomst.
+
 ### Later: een cel als bron
 
 Wordt een bron een cel van de chronolexografie, dan wijst de koppeltabel naar die cel (`bron: cel:<naam>`) en vraagt `ophalen.py` de cel om een benoemd antwoord (`cel.yaml` van de cel). De afnemer en de koppeltabel houden dezelfde vorm.
