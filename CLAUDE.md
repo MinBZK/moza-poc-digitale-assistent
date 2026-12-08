@@ -16,6 +16,15 @@ Dit is **experimentele PoC-code**, geen productie. Geen persoonsgegevens; alleen
 fictieve/testdata. Zie [`DISCLAIMER.md`](DISCLAIMER.md) en
 [`docs/ai-verantwoording.md`](docs/ai-verantwoording.md).
 
+**Koers.** Het gesprek is geparkeerd tot de vertaling van vraag naar wet klopt
+(PDR-014, nog niet op `main`). De assistent rekent niet; de afnemer rekent met
+de regelrecht-engine (PDR-017, Voorgesteld). Nieuw werk gaat over gegevens bij
+de regel ophalen: een regelwerk vraagt een gegeven van buiten (`source: {}`) en
+de assistent haalt het op bij de bron, met herkomst. De voorgestelde indeling
+van de repository daarvoor staat in
+[`docs/voorstel-repo-structuur.md`](docs/voorstel-repo-structuur.md); zet nieuwe
+code waar dat voorstel haar plaatst zodra het is aangenomen.
+
 ## Veelgebruikte commando's
 
 ```bash
@@ -37,6 +46,15 @@ Handmatige integratie-scripts (vereisen een `.env` met echte API-keys) staan in
   `cli_executor.py` (CLI-transport), `config.py` (env/CORS/timeouts),
   `errors.py` (foutcatalogus), `prompts/` (modulaire systeemprompts, samengesteld
   door `composer.py`).
+- **Gegevens bij de regel ophalen** — `regelrouting.py` (koppeltabel per veld:
+  bron, soort, tool, toestemming), `regelloop.py` (haalt op wat de engine als
+  ontbrekend meldt, zonder dat het taalmodel orkestreert) en `feiten.py` (elk
+  feit met waarde, bron en soort). Draait nog op de oude engine.
+- **Regels uitvoeren** — `services/mcp/regelrecht/server.py` en
+  `services/cli/regelrecht-cli` zijn een proxy naar de oude engine
+  `poc-machine-law` (JSON-RPC, `REGELRECHT_RPC_URL`). De regelrecht-engine
+  (Rust, WASM) vervangt die; de uitleg (PDR-016) werkt al met een beslisgraaf
+  van de regelrecht-engine.
 - **`services/mcp/{kvk,koop,regelrecht,rvo,netbeheerder}/server.py`** — vijf
   MCP-servers (Python, als stdio-subprocessen gestart door de host).
 - **`services/mcp/uitleg/server.py`** en **`services/cli/uitleg-cli`** — de
@@ -140,5 +158,7 @@ van de verantwoording van het ontwikkelgereedschap.
 ## Verwante repositories
 
 - [`MinBZK/MijnOverheidZakelijk`](https://github.com/MinBZK/MijnOverheidZakelijk) — hoofdrepo (SUPPORT, GOVERNANCE, SECURITY centraal).
-- `MinBZK/moza-poc` — de Eleventy-frontend/portal die deze backend via HTTP aanroept.
+- [`MinBZK/moza-portaal`](https://github.com/MinBZK/moza-portaal) — het portaal (Next.js) dat deze backend via HTTP aanroept; de interface, zonder eigen bronkoppelingen.
+- `MinBZK/moza-poc` — de Eleventy-frontend die deze backend ook aanroept (persona's, zie `docs/architecture.md`).
+- [`NederlandseDigitaleDienst/regelrecht`](https://github.com/NederlandseDigitaleDienst/regelrecht) — de regelrecht-engine en het corpus; trajecten staan in `MinBZK/regelrecht-corpus`.
 - [`MinBZK/moza-mcp-standaard-poc`](https://github.com/MinBZK/moza-mcp-standaard-poc) — de MCP-standaard waartegen `validate-mcp-servers.sh` valideert.
