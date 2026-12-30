@@ -40,12 +40,13 @@ De code is daar nog niet op ingericht:
 
 1. **De Digitale assistent levert de afnemer gegevens bij een regel, met
    herkomst,** via een nieuwe route `POST /gegevens`.
-2. **De regelrecht-engine draait bij de afnemer.** Deze repository krijgt geen
-   regelrecht-engine.
+2. **De regelrecht-engine draait bij de afnemer.** Deze repository gebruikt een
+   vaste release van de engine alleen in de ketentest. De dienst zelf rekent
+   niet.
 3. **Een koppeltabel zegt per regelwerk en per invoer waar het gegeven vandaan
    komt.** De tabel is YAML en gebruikt de sleutels van
    `corpus/demo/bindings.yaml` in regelrecht, aangevuld met `soort` en
-   `toestemming`.
+   `toestemming`. `POST /gegevens` staat los van de vorm van de tabel.
 4. **De assistent geeft de geregistreerde waarde door.** Een afleiding of
    vergelijking die voor de regel telt, staat in het regelwerk.
 5. **De afnemer meldt per verzoek voor welke bronnen de ondernemer akkoord gaf.**
@@ -119,15 +120,14 @@ De PR die de route bouwt, legt de definitieve vorm vast.
 
 Het voorbeeld werkt nog niet met het huidige model. Artikel 11 van de
 Handelsregisterwet vraagt nu één parameter, `heeft_meerdere_vestigingen`. Voor
-deze route zijn in het model twee wijzigingen nodig:
+deze route vraagt het model het aantal vestigingen als invoer met `source: {}`,
+en staat de vergelijking met één in de regel (beslissing 4). Die wijziging is aan
+het traject.
 
-- het aantal vestigingen als invoer met `source: {}`, met de vergelijking met
-  één in de regel (beslissing 4);
-- een parameter `kvk_nummer`. De engine zoekt een rij op met de parameters van
-  het artikel; zonder die parameter vindt zij de rij niet en blijft de invoer
-  onbekend.
-
-Beide wijzigingen zijn aan het traject.
+De engine zoekt een rij op met de waarden die de afnemer bij het rekenen
+meegeeft. De afnemer geeft daarom ook het KvK-nummer mee. Roept een ander
+regelwerk de regel aan, dan geeft dat regelwerk het nummer door. Ontbreekt het,
+dan vindt de engine de rij niet en blijft de invoer onbekend.
 
 ### De koppeltabel
 
@@ -156,24 +156,58 @@ handelsregisterwet_2007:
   dat laatste via een andere bron, dan is voor beide bronnen akkoord nodig.
 - `absent` zegt wat het betekent als de bron antwoordt en het gegeven er niet
   is: `unknown` (onbekend), `null` (er is geen) of `0` (RFC-036 van regelrecht).
+  `null` kan alleen als het regelwerk de invoer `nullable` noemt; anders weigert
+  de engine de rij.
 - Een storing, een time-out of een ontbrekend akkoord is altijd onbekend, welke
   waarde `absent` ook heeft.
 - `soort` is de herkomst zoals `regelrouting.py` die kent: `identiteit`,
   `registratie`, `attestatie` of `opgave`.
 
+Regelrecht beschrijft deze sleutels in de kop van `bindings.yaml`. Het bestand
+hoort bij de demo; er is geen schema of RFC die het formaat vastlegt. In de open
+vragen over chronolexografie staat als mogelijkheid dat gegevens van buiten
+alleen nog via een cel komen en dat de tabel vervalt. Daarom geldt:
+
+- een schema naast `koppeling.yaml` beschrijft en toetst het formaat dat deze
+  repository gebruikt;
+- het verzoek en het antwoord van `POST /gegevens` bevatten geen sleutels uit de
+  tabel. Verandert of vervalt de tabel, dan merkt de afnemer dat niet.
+
 Een wallet is een bron in deze tabel, zoals de Business Wallet nu in
 `regelrouting.py` staat (een mock, PDR-008). De Digitale assistent bouwt en
 beheert zelf geen wallet: ondertekende attestaties, sleutelbeheer en
-certificering vallen buiten deze PoC. Wordt een bron later een cel van de
-chronolexografie (RFC-048 van regelrecht, Proposed), dan kan de tabel naar die
-cel verwijzen.
+certificering vallen buiten deze PoC.
+
+### De ketentest
+
+De gewone tests draaien zonder engine en toetsen het antwoord van
+`POST /gegevens` met vaste testgegevens. Daarnaast komt er één ketentest, die
+alleen in CI draait:
+
+1. De test haalt het WASM-pakket van een vaste release van regelrecht op
+   (`engine-v0.3.0`) en vergelijkt het met een controlegetal in deze repository.
+2. De test rekent in Node een klein testregelwerk. De invoer is onbekend.
+3. De test stuurt de gemelde invoer naar `POST /gegevens`, registreert de rijen
+   en rekent opnieuw. De uitkomst is bekend en klopt.
+4. De test herhaalt dit voor een ontbrekend akkoord, een storing van de bron en
+   invoer die in een ander regelwerk ontbreekt.
+
+De bronnen in deze test zijn vaste testgegevens. Node staat alleen in CI en komt
+niet in het image. Het testregelwerk staat bij de test en maakt de test
+onafhankelijk van het model van de Handelsregisterwet.
+
+Stap 2 en 3 zijn op 30 december 2026 geprobeerd met `engine-v0.3.0`, met
+handmatig gemaakte rijen in plaats van `POST /gegevens`. De engine meldde het
+regelwerk en de naam van de ontbrekende invoer, ook als die in een ander
+regelwerk zat, en rekende met de rij de verwachte uitkomst uit. Een tweede bron
+met een hogere `priority` ging voor.
 
 ### De indeling
 
 ```
 services/
   bronnen/       kvk.py, bag.py, herkomst.py; zonder transport
-  gegevens/      koppeling.yaml, koppeling.py (laden en toetsen), ophalen.py
+  gegevens/      koppeling.yaml met schema, koppeling.py, ophalen.py
   host/          route POST /gegevens; verder ongewijzigd
   mcp/  cli/     ongewijzigd, behalve de KvK-server
 ```
@@ -195,7 +229,8 @@ Elke stap is een eigen PR.
    blijft binnen één aanroep, en de logregel van de BAG-aanroep bevat geen
    postcode en huisnummer meer.
 2. **`gegevens/` en `POST /gegevens`,** met de eerste invoer van het
-   handelsregistertraject. De BAG-module valt voor deze route niet terug op
+   handelsregistertraject, het schema van de koppeltabel en de ketentest. De
+   BAG-module valt voor deze route niet terug op
    demogegevens: een storing geeft `bron_niet_bereikbaar`.
 3. **Gesprek en uitleg een eigen map geven,** als het gesprek terugkomt of
    vervalt. `uitleg.py` gebruikt nu de taalmodelaanroep uit `vlam_host.py` en de
@@ -209,11 +244,12 @@ Elke stap is een eigen PR.
 
 ## Alternatieven overwogen
 
-- **De regelrecht-engine in deze repository, als WASM via Node.** De keten is
-  dan hier te testen. Het vraagt een tweede runtime naast Python en een tweede
-  plek die engine en corpus bijhoudt, het bezwaar dat PDR-017 bij de rekenkern
-  noemt. Een contracttest met vaste rijen dekt de vorm van het antwoord; de
-  keten zelf wordt bij de afnemer getoetst. Niet gekozen.
+- **De regelrecht-engine in de dienst, als WASM via Node.** De assistent kan dan
+  zelf rekenen en de afnemer hoeft geen rijen te registreren. Dat is in strijd
+  met PDR-017 en vraagt een tweede runtime naast Python in het image. Niet
+  gekozen.
+- **Geen engine, ook niet in tests.** Dat scheelt Node in CI. Een fout tussen
+  het antwoord en de engine blijkt dan pas bij de afnemer. Niet gekozen.
 - **Eigen, Nederlandse sleutels in de koppeltabel** (`bron`, `veld`, `sleutel`).
   Dat sluit aan op de taal van deze repository en vraagt een vertaling zodra een
   traject de tabel met regelrecht deelt. Niet gekozen.
@@ -248,8 +284,8 @@ Elke stap is een eigen PR.
 - **Logs worden getoetst.** De auditregels van de KvK-server bevatten nu alleen
   veldnamen. Een test bewaakt dat ook de andere logregels van `bronnen/` en
   `gegevens/` geen waarden bevatten, ook bij een fout van de bron.
-- **De koppeltabel wordt getoetst** op sleutels, toegestane waarden en een
-  bestaande module per `service`. Of een invoernaam in het regelwerk bestaat,
+- **De koppeltabel wordt getoetst** met het schema, en op een bestaande module
+  per `service`. Of een invoernaam in het regelwerk bestaat,
   toetst het traject.
 - **Laden en bouwen wijzigen.** De MCP-server draait als los script met een
   gefilterde omgeving en moet `bronnen/` kunnen vinden. Stap 1 past daarvoor
@@ -258,8 +294,11 @@ Elke stap is een eigen PR.
   `CLAUDE.md` en `docs/architecture.md` bij.
 - **De afnemer moet meewerken.** Het WASM-pakket in `moza-portaal` biedt
   `registerDataSourceForLaw` nu niet aan.
-- **Er is nog niets gebouwd.** De keten is op de code van de engine nagelezen en
-  niet gedraaid.
+- **De ketentest vraagt onderhoud.** Een nieuwe release van de engine wordt met
+  de hand overgenomen, met het nieuwe controlegetal. Afnemers kunnen een andere
+  versie gebruiken; de test toetst alleen de vaste versie.
+- **Er is nog niets gebouwd.** De proef met de engine staat niet in deze
+  repository.
 
 **Open punten**
 
@@ -269,4 +308,7 @@ Elke stap is een eigen PR.
   traject. Beslist: het team.
 - Gaat het team akkoord met beslissing 5, waarbij de afnemer het akkoord meldt?
   Beslist: het team.
+- Blijft het formaat van `bindings.yaml` in regelrecht bestaan, en wil het
+  regelrecht-team `soort` en `toestemming` daarin opnemen? Beslist: het
+  regelrecht-team.
 - PDR-014 en PDR-017 zijn nog niet vastgesteld. Beslissing 2 volgt PDR-017.
