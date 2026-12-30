@@ -20,10 +20,11 @@ fictieve/testdata. Zie [`DISCLAIMER.md`](DISCLAIMER.md) en
 (PDR-014, Voorgesteld). De assistent rekent niet; de afnemer rekent met
 de regelrecht-engine (PDR-017, Voorgesteld). Nieuw werk gaat over gegevens bij
 de regel ophalen: een regelwerk vraagt een gegeven van buiten (`source: {}`) en
-de assistent haalt het op bij de bron, met herkomst. De voorgestelde indeling
-van de repository daarvoor staat in
-[`docs/voorstel-repo-structuur.md`](docs/voorstel-repo-structuur.md); zet nieuwe
-code waar dat voorstel haar plaatst zodra het is aangenomen.
+de assistent haalt het op bij de bron, met herkomst. Hoe dat werkt en welke
+indeling de repository daarvoor krijgt, staat in
+[PDR-018](docs/decisions/PDR-018-gegevens-bij-de-regel-ophalen.md)
+(Voorgesteld); zet nieuwe code waar die PDR haar plaatst zodra hij is
+vastgesteld.
 
 ## Veelgebruikte commando's
 
@@ -158,7 +159,7 @@ van de verantwoording van het ontwikkelgereedschap.
 ## Verwante repositories
 
 - [`MinBZK/MijnOverheidZakelijk`](https://github.com/MinBZK/MijnOverheidZakelijk) — hoofdrepo (SUPPORT, GOVERNANCE, SECURITY centraal).
-- [`MinBZK/moza-portaal`](https://github.com/MinBZK/moza-portaal) — het portaal (Next.js) dat deze backend via HTTP aanroept; de interface, zonder eigen bronkoppelingen.
+- [`MinBZK/moza-portaal`](https://github.com/MinBZK/moza-portaal) — het portaal (Next.js) dat deze backend via HTTP aanroept.
 - `MinBZK/moza-poc` — de Eleventy-frontend die deze backend ook aanroept (persona's, zie `docs/architecture.md`).
 - [`NederlandseDigitaleDienst/regelrecht`](https://github.com/NederlandseDigitaleDienst/regelrecht) — de regelrecht-engine en het corpus; trajecten staan in `MinBZK/regelrecht-corpus`.
 - [`MinBZK/moza-mcp-standaard-poc`](https://github.com/MinBZK/moza-mcp-standaard-poc) — de MCP-standaard waartegen `validate-mcp-servers.sh` valideert.
