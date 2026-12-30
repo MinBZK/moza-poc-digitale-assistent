@@ -17,7 +17,7 @@ fictieve/testdata. Zie [`DISCLAIMER.md`](DISCLAIMER.md) en
 [`docs/ai-verantwoording.md`](docs/ai-verantwoording.md).
 
 **Koers.** Het gesprek is geparkeerd tot de vertaling van vraag naar wet klopt
-(PDR-014, nog niet op `main`). De assistent rekent niet; de afnemer rekent met
+(PDR-014, Voorgesteld). De assistent rekent niet; de afnemer rekent met
 de regelrecht-engine (PDR-017, Voorgesteld). Nieuw werk gaat over gegevens bij
 de regel ophalen: een regelwerk vraagt een gegeven van buiten (`source: {}`) en
 de assistent haalt het op bij de bron, met herkomst. De voorgestelde indeling
