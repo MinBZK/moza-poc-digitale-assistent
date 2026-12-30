@@ -168,6 +168,8 @@ hoort bij de demo; er is geen schema of RFC die het formaat vastlegt. In de open
 vragen over chronolexografie staat als mogelijkheid dat gegevens van buiten
 alleen nog via een cel komen en dat de tabel vervalt. Daarom geldt:
 
+- het team werkt het formaat hier uit, met `soort` en `toestemming`, en legt het
+  daarna als voorstel voor aan regelrecht (team, 30 december 2026);
 - een schema naast `koppeling.yaml` beschrijft en toetst het formaat dat deze
   repository gebruikt;
 - het verzoek en het antwoord van `POST /gegevens` bevatten geen sleutels uit de
@@ -201,6 +203,21 @@ handmatig gemaakte rijen in plaats van `POST /gegevens`. De engine meldde het
 regelwerk en de naam van de ontbrekende invoer, ook als die in een ander
 regelwerk zat, en rekende met de rij de verwachte uitkomst uit. Een tweede bron
 met een hogere `priority` ging voor.
+
+### De KvK-gegevens
+
+Team, 30 december 2026: de route ondersteunt twee bronnen voor de KvK-gegevens.
+Beide hebben de vorm van de KvK Basisprofiel API, dus `bronnen/kvk.py` en de
+koppeltabel zijn voor beide gelijk. Het basisadres staat per omgeving in de
+configuratie, en `herkomst` noemt welke bron is gebruikt.
+
+- **KvK Test API** (`api.kvk.nl/test/api`), met de testbedrijven van de KvK. Voor
+  testnummer 68750110 levert `/basisprofielen/{kvkNummer}/vestigingen` een
+  `totaalAantalVestigingen` van 2 (bevraagd op 30 december 2026).
+- **Een KvK-mock,** voor de fictieve ondernemingen van `moza-portaal`. De mock
+  achter `API_URL_KVK_MOCK` levert nu alleen de organisaties bij een persoon
+  (`/mijnoverheid/mijnorganisaties`). Voor deze route moet een mock ook de
+  vestigingen leveren.
 
 ### De indeling
 
@@ -302,13 +319,11 @@ Elke stap is een eigen PR.
 
 **Open punten**
 
-- Welke bron levert de KvK-gegevens: de KvK-mock van `moza-portaal`, of de KvK
-  Test API met de mockgegevens van deze repository? In die mockgegevens
-  ontbreekt `totaalAantalVestigingen`. Dit staat ook open in PDR 04 van het
-  traject. Beslist: het team.
+- Waar komen de vestigingen van de fictieve ondernemingen: in de mock van
+  `moza-portaal`, of in de mockgegevens van deze repository? In beide ontbreken
+  ze nu. Beslist: het team.
 - Gaat het team akkoord met beslissing 5, waarbij de afnemer het akkoord meldt?
   Beslist: het team.
-- Blijft het formaat van `bindings.yaml` in regelrecht bestaan, en wil het
-  regelrecht-team `soort` en `toestemming` daarin opnemen? Beslist: het
-  regelrecht-team.
+- Neemt regelrecht het voorstel voor het formaat van de koppeltabel over?
+  Beslist: het regelrecht-team, na het voorstel van dit team.
 - PDR-014 en PDR-017 zijn nog niet vastgesteld. Beslissing 2 volgt PDR-017.
