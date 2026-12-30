@@ -6,7 +6,7 @@ Datum: 2026-12-08 · Status: voorstel, ter bespreking
 
 De repository is gegroeid rond één toepassing: een gesprek tussen een taalmodel en vijf overheidsbronnen. Twee ontwikkelingen vragen een andere indeling.
 
-- **Het gesprek wordt geparkeerd** tot de vertaling van vraag naar wet klopt (PDR-014, PR #76, nog open). **De Digitale assistent rekent niet**; de afnemer rekent met de regelrecht-engine (PDR-017, Voorgesteld).
+- **Het gesprek wordt geparkeerd** tot de vertaling van vraag naar wet klopt (PDR-014, Voorgesteld). **De Digitale assistent rekent niet**; de afnemer rekent met de regelrecht-engine (PDR-017, Voorgesteld).
 - **Gegevens bij de regel ophalen voor de regelrecht-engine.** Een regelwerk vraagt een gegeven van buiten (`source: {}`), de Digitale assistent haalt het op bij de bron en levert het met herkomst. Eerste toepassing is een traject over de inschrijving in het handelsregister (KvK en BAG). Het moet werken voor meerdere bronnen, en later ook als een bron een cel van de chronolexografie wordt (regelrecht RFC-048).
 
 Nu zitten bronnen, het ophalen bij de regel en het gesprek door elkaar:
@@ -111,6 +111,6 @@ Elke stap een eigen PR, met gelijk gedrag na de verhuizing:
 
 - **Waar draait de engine als een trajectbranch wordt uitgevoerd?** Het `evaluate`-programma van regelrecht neemt geen databronnen aan. De WASM-engine kan het wel (`registerDataSource`); die vraagt Node naast Python. De andere mogelijkheid is dat de keten alleen bij de afnemer wordt getest.
 - **Sleutels van de koppeltabel**: Nederlandse namen zoals hierboven, of die van `bindings.yaml` in regelrecht (`service`, `field`, `select_on`, `absent`), zodat een tabel later overgaat zonder vertaling?
-- **PDR-014 en PDR-017** staan nog open; stap 4 en 5 wachten daarop.
+- **PDR-014 en PDR-017** zijn nog niet vastgesteld (status Voorgesteld); stap 4 en 5 wachten daarop.
 - `CLAUDE.md` vraagt `NEXT_STEPS.md` bij te werken vóór elke commit; dat bestand staat niet op `main`.
 - Dit voorstel wordt een PDR zodra de indeling is gekozen.
