@@ -41,32 +41,37 @@ De code is daar nog niet op ingericht:
 1. **De Digitale assistent levert de afnemer gegevens bij een regel, met
    herkomst,** via een nieuwe route `POST /gegevens`.
 2. **De regelrecht-engine draait bij de afnemer.** Deze repository gebruikt een
-   vaste release van de engine alleen in de ketentest. De dienst zelf rekent
-   niet.
+   vaste release van de engine in de ketentest. In de dienst draait de engine
+   alleen binnen de cel van beslissing 5, om de eigen kroniek te lezen. De dienst
+   rekent geen regels van de afnemer uit.
 3. **Een koppeltabel zegt per regelwerk en per invoer waar het gegeven vandaan
    komt.** De tabel is YAML en gebruikt de sleutels van
    `corpus/demo/bindings.yaml` in regelrecht, aangevuld met `soort` en
    `toestemming`. `POST /gegevens` staat los van de vorm van de tabel.
 4. **De assistent geeft de geregistreerde waarde door.** Een afleiding of
    vergelijking die voor de regel telt, staat in het regelwerk.
-5. **De afnemer meldt per verzoek voor welke bronnen de ondernemer akkoord gaf.**
-   De host bevraagt alleen die bronnen en kan het akkoord zelf niet
-   controleren. Dit wijkt af van het gesprek, waar de host het akkoord vastlegt
-   (PDR-008, PDR-015), en geldt alleen zolang de gegevens fictief zijn.
+5. **De Digitale assistent legt het akkoord van de ondernemer zelf vast, als feit
+   in een eigen kroniek (chronolexografie).** Intrekken is een nieuw feit. Bij
+   elk verzoek volgt uit de kroniek of er een akkoord geldt. Een akkoord in het
+   verzoek van de afnemer telt niet mee.
 6. **De route bewaart en logt geen opgehaalde waarden.**
-7. **De bronnen en het ophalen krijgen een eigen map:** `services/bronnen/` en
-   `services/gegevens/`. Het gesprek en de uitleg volgen later.
+7. **De bronnen, het ophalen en het akkoord krijgen een eigen map:**
+   `services/bronnen/`, `services/gegevens/` en `services/akkoord/`. Het gesprek en de uitleg volgen later.
 
 ### Hoe het ophalen werkt
 
 1. De afnemer rekent. De engine meldt per ontbrekend gegeven het regelwerk en
    de invoer.
-2. De afnemer stuurt die lijst naar `POST /gegevens`, met het akkoord.
+2. De afnemer stuurt die lijst naar `POST /gegevens`.
 3. De host leest het KvK-nummer uit de header `X-Test-User` en toetst het aan de
    lijst met toegestane nummers (PDR-009). Zonder geldig nummer volgt 401. Een
    KvK-nummer in de body wordt genegeerd.
-4. De host zoekt elke invoer op in de koppeltabel en bevraagt de bron.
-5. De afnemer registreert de rijen met `registerDataSourceForLaw` en rekent
+4. De host zoekt elke invoer op in de koppeltabel. Vraagt de bron een akkoord,
+   dan vraagt de host aan de cel of er een geldt. Zonder akkoord bevraagt de host
+   de bron niet en meldt `geen_akkoord`.
+5. Bij `geen_akkoord` legt de afnemer de vraag aan de ondernemer voor, stuurt het
+   antwoord naar `POST /akkoord` en herhaalt stap 2.
+6. De afnemer registreert de rijen met `registerDataSourceForLaw` en rekent
    opnieuw. Meldt de engine daarna nieuwe invoer, dan herhaalt de afnemer dit.
 
 Verzoek:
@@ -76,8 +81,7 @@ Verzoek:
   "invoer": [
     { "regelwerk": "handelsregisterwet_2007", "naam": "totaal_aantal_vestigingen" }
   ],
-  "parameters": {},
-  "akkoord": ["KVK"]
+  "parameters": {}
 }
 ```
 
@@ -115,6 +119,41 @@ Antwoord:
   host.
 
 De PR die de route bouwt, legt de definitieve vorm vast.
+
+### Het akkoord in de kroniek
+
+De Digitale assistent krijgt een cel: een eigen kroniek met gedateerde
+vastleggingen, waaruit de cel vragen beantwoordt. De cel is `packages/cel` van
+regelrecht. De kroniek groeit alleen; er wordt niets overschreven.
+
+- **Akkoord.** Het feit noemt het KvK-nummer, de bron, het doel (het regelwerk) en
+  de versie van de vraagtekst. De cel zet het volgnummer en het tijdstip. Een
+  akkoord geldt voor één bron en één doel. Opgehaalde waarden staan er niet in.
+- **Intrekking.** Een nieuw feit dat naar het akkoord verwijst, met de dag. Vanaf
+  dat moment bevraagt de host de bron niet meer. Het eerdere akkoord blijft
+  staan, zodat na te gaan is dat een eerdere bevraging met akkoord gebeurde.
+  Daarom gebruikt de intrekking geen `revokes`: dat werkt in regelrecht terug
+  tot het begin.
+- **Geldt er een akkoord?** Een reductie leest de kroniek en geeft het antwoord
+  `akkoord_geldt` voor een KvK-nummer, bron en doel.
+- **De vorm** van de twee feiten staat in een regelwerk. Een bepaling die dit
+  akkoord voorschrijft, is nog niet aangewezen. Tot die er is, gebruikt de cel
+  beleid dat als fictief is gemarkeerd.
+
+De host levert de vraagtekst en de versie ervan, zodat vastligt waarop de
+ondernemer antwoordde. De afnemer toont de vraag en stuurt het antwoord door
+(`POST /akkoord`, intrekken via `POST /akkoord/intrekken`).
+
+De cel is een Rust-bibliotheek zonder eigen dienst en zit niet in het WASM-pakket
+van `engine-v0.3.0`. `services/akkoord/` wordt daarom een klein Rust-programma dat
+de cel van een vaste commit van regelrecht gebruikt en dat alleen de host kan
+aanroepen. De kroniek is een bestand met één schrijver.
+
+Dit is op 30 december 2026 geprobeerd met de cel van regelrecht op commit
+`c9decca8c`, met fictief beleid. De cel gaf het verwachte antwoord zonder akkoord,
+na het akkoord, na de intrekking, na een nieuw akkoord op dezelfde dag en na een
+herstart. Een andere bron, een ander doel of een andere onderneming gaf geen
+geldig akkoord. Een akkoord zonder bron werd geweigerd.
 
 ### Wat het regelwerk nodig heeft
 
@@ -225,7 +264,8 @@ configuratie, en `herkomst` noemt welke bron is gebruikt.
 services/
   bronnen/       kvk.py, bag.py, herkomst.py; zonder transport
   gegevens/      koppeling.yaml met schema, koppeling.py, ophalen.py
-  host/          route POST /gegevens; verder ongewijzigd
+  akkoord/       de cel: regelwerk, reducties en het Rust-programma
+  host/          routes /gegevens en /akkoord; verder ongewijzigd
   mcp/  cli/     ongewijzigd, behalve de KvK-server
 ```
 
@@ -233,6 +273,7 @@ services/
 |---|---|
 | KvK- en BAG-aanroepen in `services/mcp/kvk/server.py` | `bronnen/kvk.py` en `bronnen/bag.py`; de MCP-server houdt de tools en gebruikt deze modules |
 | `regelrouting.py`, `regelloop.py`, `feiten.py` in `services/host/` | blijven bij het gesprek en vervallen met de oude engine; `gegevens/` is nieuwe code |
+| het akkoord per gesprek in het geheugen van `vlam_host.py` | blijft bij het gesprek; de route gebruikt de kroniek |
 | de afleidingen `is_woonfunctie` en telen in een kas | blijven bij het gesprek; `bronnen/` geeft de geregistreerde waarde |
 | `services/cli/kvk-cli` | blijft een zelfstandig Bash-script, zodat de vergelijking van PDR-005 blijft gelden |
 | `services/mcp/netbeheerder/`, `koop/`, `rvo/` | blijven staan tot een regelwerk ze nodig heeft |
@@ -245,15 +286,16 @@ Elke stap is een eigen PR.
    blijven gelijk. Twee dingen veranderen: de cache van KvK-profielen vervalt of
    blijft binnen één aanroep, en de logregel van de BAG-aanroep bevat geen
    postcode en huisnummer meer.
-2. **`gegevens/` en `POST /gegevens`,** met de eerste invoer van het
+2. **`akkoord/`.** De cel, de twee feiten, de reductie en de routes voor akkoord
+   en intrekken.
+3. **`gegevens/` en `POST /gegevens`,** met de eerste invoer van het
    handelsregistertraject, het schema van de koppeltabel en de ketentest. De
-   BAG-module valt voor deze route niet terug op
-   demogegevens: een storing geeft `bron_niet_bereikbaar`.
-3. **Gesprek en uitleg een eigen map geven,** als het gesprek terugkomt of
+   BAG-module valt voor deze route niet terug op demogegevens: een storing geeft `bron_niet_bereikbaar`.
+4. **Gesprek en uitleg een eigen map geven,** als het gesprek terugkomt of
    vervalt. `uitleg.py` gebruikt nu de taalmodelaanroep uit `vlam_host.py` en de
    leesbaarheidsmeting uit `taalniveau.py`, en `config.py` leest de prompts. Die
    afhankelijkheden gaan er eerst uit.
-4. **De oude engine verwijderen:** `services/mcp/regelrecht/`, `regelrecht-cli`,
+5. **De oude engine verwijderen:** `services/mcp/regelrecht/`, `regelrecht-cli`,
    `/regelrecht/definities` en `/regelrecht/drempels`. Voorwaarden: PDR-014 en
    PDR-017 zijn vastgesteld, en `moza-portaal` en `moza-poc` gebruiken
    `/regelrecht/definities` niet meer. Het geparkeerde gesprek verliest hiermee
@@ -277,9 +319,15 @@ Elke stap is een eigen PR.
 - **De assistent rekent om naar wat het regelwerk vraagt,** bijvoorbeeld van een
   aantal naar ja of nee. Het model hoeft dan minder te wijzigen. Een deel van de
   regel staat dan buiten het regelwerk en buiten de uitleg. Niet gekozen.
-- **Het akkoord vastleggen in de host.** Dat is de vorm van het gesprek. De host
-  heeft dan een sessie met geheugen nodig, die buiten het gesprek niet bestaat.
-  Voor echte gegevens is dit wel nodig. Nu niet gekozen.
+- **De afnemer meldt het akkoord per verzoek.** Dat vraagt geen opslag. De host kan
+  dan niet nagaan of en wanneer het akkoord is gegeven, en een intrekking is
+  niet vastgelegd. Niet gekozen.
+- **Het akkoord in het geheugen van de host of in een gewone tabel.** Het geheugen
+  gaat bij een herstart verloren (zo werkt het gesprek nu). Een tabel met de
+  laatste stand laat niet zien wat eerder gold. Niet gekozen.
+- **Een eigen kroniek in Python, zonder de cel van regelrecht.** Dat houdt de
+  repository bij één taal. De regels over volgorde, verwijzen en terugwerken
+  worden dan een tweede keer gebouwd. Niet gekozen.
 - **Het portaal bevraagt de bronnen voor de regel zelf.** `moza-portaal` heeft
   voor zijn eigen pagina's al KvK-clients. Elke afnemer zou dan de koppeling
   tussen regel en bron opnieuw bouwen, met een eigen BAG-sleutel op een server.
@@ -294,10 +342,17 @@ Elke stap is een eigen PR.
   `parameters` kan wel een waarde uit de browser bevatten; de koppeltabel
   bepaalt welke, en alleen wat een bron nodig heeft om te zoeken.
 - **De route is geschikt voor fictieve gegevens.** De header is geen
-  authenticatie (PDR-009) en het akkoord is een melding van de afnemer. Echte
-  gegevens vragen eerst authenticatie, een akkoord dat de host vastlegt, een
-  begrenzing van het aantal verzoeken en een privacytoets. Gegevens van een
-  eenmanszaak kunnen persoonsgegevens zijn.
+  authenticatie (PDR-009). De kroniek legt vast dat er een akkoord is gemeld,
+  wanneer en waarvoor. Dat de ondernemer het zelf gaf, is pas aan te tonen met
+  een inlog. Echte gegevens vragen dus eerst authenticatie, een begrenzing van
+  het aantal verzoeken en een privacytoets. Gegevens van een eenmanszaak kunnen
+  persoonsgegevens zijn.
+- **De kroniek moet een herstart en een nieuwe uitrol overleven.** Dat vraagt
+  blijvende opslag en één draaiende cel per omgeving. `docs/deploy-zad.md`
+  beschrijft nog geen opslag; stap 2 regelt en beschrijft die.
+- **Er komt een tweede taal in de repository.** De cel wordt in Rust gebouwd, in
+  een eigen bouwstap. Regelrecht verandert de cel nog vaak; overnemen van een
+  nieuwe commit gebeurt met de hand, met de tests van `akkoord/`.
 - **Logs worden getoetst.** De auditregels van de KvK-server bevatten nu alleen
   veldnamen. Een test bewaakt dat ook de andere logregels van `bronnen/` en
   `gegevens/` geen waarden bevatten, ook bij een fout van de bron.
@@ -314,16 +369,21 @@ Elke stap is een eigen PR.
 - **De ketentest vraagt onderhoud.** Een nieuwe release van de engine wordt met
   de hand overgenomen, met het nieuwe controlegetal. Afnemers kunnen een andere
   versie gebruiken; de test toetst alleen de vaste versie.
-- **Er is nog niets gebouwd.** De proef met de engine staat niet in deze
-  repository.
+- **Er is nog niets gebouwd.** De proeven met de engine en de cel staan niet in
+  deze repository.
 
 **Open punten**
 
 - Waar komen de vestigingen van de fictieve ondernemingen: in de mock van
   `moza-portaal`, of in de mockgegevens van deze repository? In beide ontbreken
   ze nu. Beslist: het team.
-- Gaat het team akkoord met beslissing 5, waarbij de afnemer het akkoord meldt?
-  Beslist: het team.
+- Welke bepaling schrijft het akkoord voor, en is het toestemming in de zin van de
+  AVG? Dat bepaalt welke velden het feit krijgt. Beslist: een jurist.
+- Hoe lang blijft een akkoord in de kroniek staan, en hoe verhoudt een kroniek die
+  alleen groeit zich tot het verwijderen van persoonsgegevens? Beslist: een
+  jurist, vóór er echte gegevens in komen.
+- Van welke organisatie is de cel? In de chronolexografie is een cel een
+  organisatie die zelf vastlegt. Beslist: het team.
 - Neemt regelrecht het voorstel voor het formaat van de koppeltabel over?
   Beslist: het regelrecht-team, na het voorstel van dit team.
 - PDR-014 en PDR-017 zijn nog niet vastgesteld. Beslissing 2 volgt PDR-017.
