@@ -5,7 +5,7 @@
 | Status | Voorgesteld |
 | Datum | 2026-12-30 |
 | Beslisser(s) | Projectteam Digitale assistent 2.0 |
-| Gerelateerd | [PDR-008](PDR-008-generieke-regelrecht-tool-en-wallet.md) (oude engine, wallet, toestemming per bron), [PDR-009](PDR-009-sessie-identiteit-host-side.md) (identiteit), [PDR-011](PDR-011-foutmeldingen-catalogus.md) (foutcatalogus), [PDR-014](PDR-014-chat-geparkeerd-tot-de-vertaling-naar-wet-klopt.md) (gesprek geparkeerd), [PDR-015](PDR-015-bronnen-standaard-aan-en-tools-na-akkoord.md) (bronnen en akkoord), [PDR-016](PDR-016-uitleg-in-gewone-taal-uit-de-beslisgraaf.md) (uitleg), [PDR-017](PDR-017-de-digitale-assistent-rekent-niet.md) (rekenen bij de afnemer), [PDR-019](PDR-019-akkoord-in-een-eigen-kroniek.md) (akkoord) |
+| Gerelateerd | [PDR-008](PDR-008-generieke-regelrecht-tool-en-wallet.md) (oude engine, wallet, toestemming per bron), [PDR-009](PDR-009-sessie-identiteit-host-side.md) (identiteit), [PDR-011](PDR-011-foutmeldingen-catalogus.md) (foutcatalogus), [PDR-014](PDR-014-chat-geparkeerd-tot-de-vertaling-naar-wet-klopt.md) (gesprek geparkeerd), [PDR-015](PDR-015-bronnen-standaard-aan-en-tools-na-akkoord.md) (bronnen en akkoord), [PDR-016](PDR-016-uitleg-in-gewone-taal-uit-de-beslisgraaf.md) (uitleg), [PDR-017](PDR-017-de-digitale-assistent-rekent-niet.md) (rekenen bij de afnemer), [PDR-019](PDR-019-toestemming-in-een-kroniek.md) (toestemming) |
 
 Het nummer PDR-018 is eerder gebruikt voor een concept in PR #78 (clientcontract).
 Dat concept is niet aangenomen (PDR-017). Dit document staat daar los van.
@@ -350,7 +350,7 @@ Elke stap is een eigen PR.
 - Waar komen de vestigingen van de fictieve ondernemingen: in de mock van
   `moza-portaal`, of in de mockgegevens van deze repository? In beide ontbreken
   ze nu. Beslist: het team.
-- Is voor KvK- en BAG-gegevens akkoord nodig, en geldt artikel 30 van de
+- Is voor KvK- en BAG-gegevens geen akkoord nodig, zoals het team leest, en geldt artikel 30 van de
   Handelsregisterwet voor de organisatie achter MijnOverheid Zakelijk? Beslist:
   een jurist, vóór er echte gegevens in komen.
 - Welke gegevens leveren de KvK-bronnen op een eerdere peildatum? Niet

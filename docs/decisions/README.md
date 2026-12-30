@@ -20,7 +20,7 @@ Beslissingen rond de Digitale Assistent. Lees de PDRs in volgorde — elke nieuw
 | [PDR-016](PDR-016-uitleg-in-gewone-taal-uit-de-beslisgraaf.md) | Uitleg in gewone taal komt uit de beslisgraaf van de regelrecht-engine, als eigen dienst (`/uitleg`) naast het gesprek, met een toets tegen de graaf | Voorgesteld |
 | [PDR-017](PDR-017-de-digitale-assistent-rekent-niet.md) | De Digitale assistent rekent niet; de afnemer rekent in de browser met de regelrecht-engine, en `/uitleg` krijgt een graaf alleen op verzoek | Voorgesteld |
 | [PDR-018](PDR-018-gegevens-bij-de-regel-ophalen.md) | De Digitale assistent haalt gegevens bij de regel op voor de regelrecht-engine van de afnemer (`/gegevens`), met een koppeltabel per regelwerk, en de repository wordt daarop ingedeeld | Voorgesteld |
-| [PDR-019](PDR-019-akkoord-in-een-eigen-kroniek.md) | De Digitale assistent legt een akkoord van de ondernemer vast als feit in een eigen kroniek (chronolexografie), met de cel van regelrecht | Voorgesteld |
+| [PDR-019](PDR-019-toestemming-in-een-kroniek.md) | Is toestemming (AVG) de grondslag voor een bron, dan staat zij als feit in de kroniek van de verwerkingsverantwoordelijke, met een bewaartermijn uit beleid | Voorgesteld |
 
 ## Vervangen of ongeldig verklaarde beslissingen
 
